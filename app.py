@@ -481,9 +481,8 @@ CONTOUR_PATH_D = (
     "L 354,536 L 274,446 L 290,390 C 260,310 264,198 292,112 Z"
 )
 
-EAGLE_LOGO_SVG = '<svg width="48" height="48" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 12C24 34 45 48 76 52C52 54 30 44 16 12Z" fill="#FF7A00"/><path d="M10 30C23 49 48 59 80 60C51 64 25 55 10 30Z" fill="#FF9100"/><path d="M18 52C36 60 58 62 84 56C63 67 39 67 18 52Z" fill="#29B6F6"/><path d="M24 68C45 71 68 66 88 57C81 69 65 78 46 79C34 80 27 74 24 68Z" fill="#1E88E5"/><path d="M32 82C51 84 70 78 84 69C75 82 58 90 42 89C36 88 33 85 32 82Z" fill="#38BDF8"/></svg>'
+EAGLE_LOGO_SVG = '<svg width="46" height="46" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 12C24 34 45 48 76 52C52 54 30 44 16 12Z" fill="#FF7A00"/><path d="M10 30C23 49 48 59 80 60C51 64 25 55 10 30Z" fill="#FF9100"/><path d="M18 52C36 60 58 62 84 56C63 67 39 67 18 52Z" fill="#29B6F6"/><path d="M24 68C45 71 68 66 88 57C81 69 65 78 46 79C34 80 27 74 24 68Z" fill="#1E88E5"/><path d="M32 82C51 84 70 78 84 69C75 82 58 90 42 89C36 88 33 85 32 82Z" fill="#38BDF8"/></svg>'
 
-# Ešte väčšia neónovo modrá ikona profilu (44x44)
 NEON_PERSON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5H5z"/></svg>'
 
 SOCIAL_ICONS_SVG = (
@@ -538,7 +537,6 @@ def process_group(group_df, loc, final_order, route_coords):
 
 
 def compute_city_day_etas(city_name, day_name):
-    """Vypočíta približný čas doručenia (ETA) od štartu smeny o 08:00 pre každý balík na trase."""
     raw_list = st.session_state.cities_data.get(city_name, {}).get(day_name, [])
     undelivered = [p for p in raw_list if not p.get("Doručené", False)]
     if not undelivered:
@@ -568,7 +566,7 @@ def compute_city_day_etas(city_name, day_name):
     process_group(auto_df, loc, ordered_ids, coords_seq)
 
     eta_map = {}
-    total_minutes = 8 * 60  # Štart rozvozu z depa o 08:00
+    total_minutes = 8 * 60
     for i, pkg_id in enumerate(ordered_ids):
         p1 = coords_seq[i]
         p2 = coords_seq[i + 1]
@@ -837,7 +835,9 @@ active_flag_uri = svg_to_data_uri(FLAG_SVGS[st.session_state.lang])
 neon_person_uri = svg_to_data_uri(NEON_PERSON_SVG)
 
 st.markdown(f"""<style>
-#MainMenu, header, footer, [data-testid="stSidebar"] {{display: none !important;}}
+#MainMenu, header, footer, [data-testid="stSidebar"], [data-testid="stToolbar"], .stAppDeployButton {{
+    display: none !important;
+}}
 
 .stApp {{
     background-color: #030406;
@@ -861,12 +861,15 @@ hr {{
     border-color: #1E3A5F !important;
 }}
 
-/* Čistá firemná výveska bez rámčekov */
+/* Čistá horizontálna firemná výveska bez rámčekov */
 .aeroflux-brand-clean {{
-    display: inline-flex;
-    align-items: center;
-    gap: 13px;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 13px !important;
     text-decoration: none !important;
+    border: none !important;
+    background: transparent !important;
     transition: transform 0.2s ease, filter 0.2s ease;
 }}
 
@@ -876,42 +879,43 @@ hr {{
 }}
 
 .aeroflux-name {{
-    font-size: 1.65rem;
+    font-size: 1.62rem;
     font-weight: 800;
-    letter-spacing: 3.2px;
+    letter-spacing: 3.1px;
     color: #E8F8FF;
     line-height: 1.05;
     text-shadow: 0 0 16px rgba(41, 182, 246, 0.45);
 }}
 
 .aeroflux-sub {{
-    font-size: 0.72rem;
+    font-size: 0.70rem;
     font-weight: 700;
-    letter-spacing: 2.8px;
+    letter-spacing: 2.6px;
     color: #FF7A00;
     text-transform: uppercase;
     margin-top: 3px;
 }}
 
-/* Stredový globálny vyhľadávač v hornej lište */
+/* Symetricky vycentrovaný globálny vyhľadávač v hornej lište */
 .st-key-global_search_input {{
-    margin-top: 5px !important;
+    max-width: 560px !important;
+    margin: 0 auto !important;
 }}
 
 .st-key-global_search_input input {{
     background-color: rgba(10, 20, 36, 0.88) !important;
-    border: 1px solid rgba(56, 189, 248, 0.38) !important;
+    border: 1px solid rgba(56, 189, 248, 0.42) !important;
     border-radius: 999px !important;
     color: #E8F8FF !important;
-    padding: 0.45rem 1.1rem !important;
+    padding: 0.48rem 1.15rem !important;
     font-size: 0.88rem !important;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.12) !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.14) !important;
     transition: all 0.2s ease !important;
 }}
 
 .st-key-global_search_input input:focus {{
     border-color: #38BDF8 !important;
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.38) !important;
 }}
 
 .st-key-global_search_input input::placeholder {{
@@ -962,7 +966,7 @@ hr {{
     border: none !important;
     box-shadow: none !important;
     color: #38BDF8 !important;
-    padding: 6px 6px !important;
+    padding: 6px !important;
     min-height: 48px !important;
     transition: transform 0.2s ease, filter 0.2s ease !important;
 }}
@@ -972,6 +976,10 @@ hr {{
     border: none !important;
     transform: scale(1.04);
     filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+}}
+
+[data-testid="stPopoverButton"] svg {{
+    display: none !important;
 }}
 
 [data-testid="stPopoverButton"] p {{
@@ -998,19 +1006,15 @@ hr {{
     box-shadow: 0 0 6px rgba(56, 189, 248, 0.35);
 }}
 
-[data-testid="stPopoverButton"] svg {{
-    display: none !important;
-}}
-
-/* Vyťahovacie menu jazykov: malé, tmavé, bez oranžových štvorčekov, len neónovo modré písmená */
+/* Vyťahovacie menu jazykov: malé, tmavé, bez ikon a bez oranžových štvorčekov, len neónovo modrý text */
 [data-testid="stPopoverBody"],
 [data-baseweb="popover"] > div {{
     background-color: #070E1A !important;
     border: 1px solid rgba(56, 189, 248, 0.45) !important;
     border-radius: 10px !important;
     padding: 4px 6px !important;
-    min-width: 152px !important;
-    max-width: 170px !important;
+    min-width: 155px !important;
+    max-width: 175px !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), 0 0 14px rgba(56, 189, 248, 0.2) !important;
 }}
 
@@ -1033,6 +1037,18 @@ hr {{
     text-shadow: 0 0 8px rgba(56, 189, 248, 0.35) !important;
 }}
 
+[data-testid="stPopoverBody"] .stButton>button::before,
+[data-baseweb="popover"] .stButton>button::before {{
+    content: none !important;
+    display: none !important;
+}}
+
+[data-testid="stPopoverBody"] .stButton>button p,
+[data-baseweb="popover"] .stButton>button p {{
+    display: block !important;
+    color: #38BDF8 !important;
+}}
+
 [data-testid="stPopoverBody"] .stButton>button:hover,
 [data-baseweb="popover"] .stButton>button:hover {{
     background: rgba(56, 189, 248, 0.12) !important;
@@ -1044,9 +1060,10 @@ hr {{
     gap: 2px !important;
 }}
 
-/* Ešte väčšie bezrámčekové neónovo modré tlačidlo profilu vpravo hore (44x44 px) */
+/* Bezrámčekové neónovo modré tlačidlo profilu vpravo hore (44x44 px) */
 .st-key-profile_icon_btn button {{
     background: transparent !important;
+    background-image: none !important;
     border: none !important;
     box-shadow: none !important;
     padding: 2px !important;
@@ -1085,7 +1102,6 @@ hr {{
     color: #38BDF8;
     font-weight: 600;
     text-align: right;
-    padding-top: 15px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1161,10 +1177,6 @@ iframe[title="streamlit_folium.st_folium"] {{
     border-radius: 16px !important;
     box-shadow: 0 0 22px rgba(56, 189, 248, 0.35), 0 0 8px rgba(41, 182, 246, 0.25) !important;
     overflow: hidden !important;
-}}
-
-.leaflet-tile-pane {{
-    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(94%);
 }}
 
 /* Kompaktný jemný neónový blok podpory a sociálnych sietí */
@@ -1246,29 +1258,25 @@ iframe[title="streamlit_folium.st_folium"] {{
 </style>""", unsafe_allow_html=True)
 
 
-# --- SPOLOČNÁ HORNÁ LIŠTA ---
+# --- SPOLOČNÁ SYMETRICKÁ HORNÁ LIŠTA ---
 def render_top_navbar():
     user_acc = st.session_state.user_account
     is_main_page = st.session_state.page == "main"
 
-    if user_acc:
-        hdr_left, hdr_mid, hdr_user_txt, hdr_lang, hdr_user = st.columns([2.9, 4.2, 1.4, 0.7, 0.8])
-    else:
-        hdr_left, hdr_mid, hdr_lang, hdr_user = st.columns([3.1, 5.3, 0.8, 0.8])
-        hdr_user_txt = None
+    # Symetrická mriežka 3.0 (vľavo) — 4.0 (stred) — 3.0 (vpravo) pre presné vycentrovanie vyhľadávania
+    hdr_left, hdr_mid, hdr_right = st.columns([3.0, 4.0, 3.0], vertical_alignment="center")
 
     with hdr_left:
-        st.markdown(
-            f'<a href="?intro=1" target="_self" class="aeroflux-brand-clean" title="{T["intro_tooltip"]}">'
-            f'{EAGLE_LOGO_SVG}'
-            f'<div><div class="aeroflux-name">AEROFLUX</div><div class="aeroflux-sub">{T["subtitle"]}</div></div>'
-            f'</a>',
-            unsafe_allow_html=True,
-        )
+        # Na stránke prihlásenia (auth) je logo skryté
+        if is_main_page:
+            st.markdown(
+                f'<a href="?intro=1" target="_self" class="aeroflux-brand-clean" title="{T["intro_tooltip"]}">{EAGLE_LOGO_SVG}<div><div class="aeroflux-name">AEROFLUX</div><div class="aeroflux-sub">{T["subtitle"]}</div></div></a>',
+                unsafe_allow_html=True,
+            )
 
     search_q = ""
-    if is_main_page:
-        with hdr_mid:
+    with hdr_mid:
+        if is_main_page:
             search_q = st.text_input(
                 "Global Search",
                 placeholder=T["search_placeholder"],
@@ -1276,30 +1284,38 @@ def render_top_navbar():
                 key="global_search_input",
             )
 
-    if hdr_user_txt is not None and user_acc:
-        with hdr_user_txt:
-            st.markdown(
-                f'<div class="logged-badge">● {user_acc["email"]}</div>',
-                unsafe_allow_html=True,
+    with hdr_right:
+        if user_acc:
+            _, r_email, r_lang, r_user = st.columns(
+                [0.35, 1.55, 0.55, 0.55], vertical_alignment="center"
+            )
+            with r_email:
+                st.markdown(
+                    f'<div class="logged-badge">● {user_acc["email"]}</div>',
+                    unsafe_allow_html=True,
+                )
+        else:
+            _, r_lang, r_user = st.columns(
+                [1.9, 0.55, 0.55], vertical_alignment="center"
             )
 
-    with hdr_lang:
-        with st.popover(T["code"]):
-            for lang_code in ["sk", "en", "cs", "uk"]:
-                if st.button(
-                    TRANSLATIONS[lang_code]["menu_label"],
-                    key=f"set_lang_{lang_code}",
-                    use_container_width=True,
-                ):
-                    st.session_state.lang = lang_code
-                    st.rerun()
+        with r_lang:
+            with st.popover(T["code"]):
+                for lang_code in ["sk", "en", "cs", "uk"]:
+                    if st.button(
+                        TRANSLATIONS[lang_code]["menu_label"],
+                        key=f"set_lang_{lang_code}",
+                        use_container_width=True,
+                    ):
+                        st.session_state.lang = lang_code
+                        st.rerun()
 
-    with hdr_user:
-        if st.button(" ", key="profile_icon_btn", help=T["profile_tooltip"]):
-            st.session_state.page = "main" if st.session_state.page == "auth" else "auth"
-            st.rerun()
+        with r_user:
+            if st.button(" ", key="profile_icon_btn", help=T["profile_tooltip"]):
+                st.session_state.page = "main" if st.session_state.page == "auth" else "auth"
+                st.rerun()
 
-    # Výsledky globálneho vyhľadávania (iba na hlavnej stránke dispečingu)
+    # Výsledky globálneho vyhľadávania symetricky vycentrované pod vyhľadávacím poľom
     if is_main_page and search_q and search_q.strip():
         q_low = search_q.strip().lower()
         matches = []
@@ -1312,7 +1328,7 @@ def render_top_navbar():
                     ):
                         matches.append((c_name, d_name, p))
 
-        _, res_center, _ = st.columns([1.4, 7.2, 1.4])
+        _, res_center, _ = st.columns([2.2, 5.6, 2.2])
         with res_center:
             if matches:
                 eta_cache = {}
@@ -1320,7 +1336,7 @@ def render_top_navbar():
                     if (m_city, m_day) not in eta_cache:
                         eta_cache[(m_city, m_day)] = compute_city_day_etas(m_city, m_day)
 
-                    r_col1, r_col2 = st.columns([4.4, 1.2])
+                    r_col1, r_col2 = st.columns([4.4, 1.2], vertical_alignment="center")
                     is_deliv = bool(m_pkg.get("Doručené", False))
                     status_dot = "✅" if is_deliv else "🟠"
                     sla_val = str(m_pkg.get("Priorita_do_času", "")).strip()
@@ -1528,7 +1544,7 @@ with tab2:
                     "format": "json",
                     "limit": 1,
                 }
-                headers = {"User-Agent": "AerofluxGlobalDelivery/15.3"}
+                headers = {"User-Agent": "AerofluxGlobalDelivery/15.4"}
 
                 try:
                     with st.spinner(T["spinner_geo"].format(city=selected_city)):
@@ -1777,7 +1793,7 @@ with tab1:
     else:
         st.info(T["empty_info"].format(city=selected_city, day=display_day))
 
-    # Generovanie mapy (v neónovo modrom rámiku so zaoblenými rohmi)
+    # Generovanie mapy (tmavá mapa CartoDB dark_matter v neónovo modrom rámiku)
     st.markdown("---")
     st.subheader(T["map_header"].format(city=selected_city))
 
@@ -1786,7 +1802,7 @@ with tab1:
         m = folium.Map(
             location=MAP_CENTERS[selected_city],
             zoom_start=13,
-            tiles="OpenStreetMap",
+            tiles="CartoDB dark_matter",
         )
 
         folium.Marker(
