@@ -1544,7 +1544,7 @@ with tab2:
                     "format": "json",
                     "limit": 1,
                 }
-                headers = {"User-Agent": "AerofluxGlobalDelivery/15.5"}
+                headers = {"User-Agent": "AerofluxGlobalDelivery/15.6"}
 
                 try:
                     with st.spinner(T["spinner_geo"].format(city=selected_city)):
@@ -1793,7 +1793,7 @@ with tab1:
     else:
         st.info(T["empty_info"].format(city=selected_city, day=display_day))
 
-    # Generovanie mapy (tmavý OpenStreetMap bez API kľúča v neónovo modrom rámiku)
+    # Generovanie mapy v štýle Google Maps (v neónovo modrom rámiku)
     st.markdown("---")
     st.subheader(T["map_header"].format(city=selected_city))
 
@@ -1802,16 +1802,28 @@ with tab1:
         m = folium.Map(
             location=MAP_CENTERS[selected_city],
             zoom_start=13,
-            tiles="OpenStreetMap",
+            tiles=None,
         )
-        m.get_root().header.add_child(
-            folium.Element(
-                "<style>"
-                ".leaflet-container { background-color: #09111e !important; }"
-                ".leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%) saturate(85%); }"
-                "</style>"
-            )
-        )
+
+        folium.TileLayer(
+            tiles="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+            attr="Google Maps",
+            name="Google Maps",
+            overlay=False,
+            control=True,
+            show=True,
+        ).add_to(m)
+
+        folium.TileLayer(
+            tiles="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
+            attr="Google Hybrid",
+            name="Google Satellite",
+            overlay=False,
+            control=True,
+            show=False,
+        ).add_to(m)
+
+        folium.LayerControl(position="topright", collapsed=True).add_to(m)
 
         folium.Marker(
             location=depot_coords,
@@ -1866,9 +1878,15 @@ with tab1:
             if not df_undelivered.empty and len(osrm_geometry) > 1:
                 folium.PolyLine(
                     locations=osrm_geometry,
+                    color="#0A1424",
+                    weight=7,
+                    opacity=0.45,
+                ).add_to(m)
+                folium.PolyLine(
+                    locations=osrm_geometry,
                     color="#FF7A00",
                     weight=5,
-                    opacity=0.92,
+                    opacity=0.95,
                     tooltip=T["route_tooltip"],
                 ).add_to(m)
 
