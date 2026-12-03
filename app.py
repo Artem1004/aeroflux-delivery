@@ -99,7 +99,7 @@ if "cities_data" not in st.session_state:
         "Nitra": {
             "Pondelok": [
                 {"ID_balíka": "AF-NR-101", "Adresa": "Štefánikova trieda", "Lat": 48.3090, "Lon": 18.0870, "Priorita_do_času": "09:00", "Zóna": "Pešia"},
-                {"ID_balíka": "AF-NR-102", "Adresa": "Radlinského", "Lat": 48.3110, "Lon": 18.0850, "Priorita_do_času": "", "Zóna": "Auto"},
+                {"ID_balíka": "AF-NR-102", "Adresa": "Radlinského", "Lat": 48.3110, "Lon": 18.0850, "Priorita_do_času": "", "Zóna": "Pešia"},
                 {"ID_balíka": "AF-NR-103", "Adresa": "Farská", "Lat": 48.3125, "Lon": 18.0875, "Priorita_do_času": "11:30", "Zóna": "Pešia"},
                 {"ID_balíka": "AF-NR-104", "Adresa": "Palárikova", "Lat": 48.3080, "Lon": 18.0860, "Priorita_do_času": "", "Zóna": "Auto"},
             ],
@@ -116,7 +116,7 @@ if "cities_data" not in st.session_state:
         "Prešov": {
             "Pondelok": [
                 {"ID_balíka": "AF-PO-101", "Adresa": "Hlavná ulica", "Lat": 48.9970, "Lon": 21.2400, "Priorita_do_času": "10:00", "Zóna": "Pešia"},
-                {"ID_balíka": "AF-PO-102", "Adresa": "Slovenská", "Lat": 48.9950, "Lon": 21.2420, "Priorita_do_času": "", "Zóna": "Auto"},
+                {"ID_balíka": "AF-PO-102", "Adresa": "Slovenská", "Lat": 48.9950, "Lon": 21.2420, "Priorita_do_času": "", "Zóna": "Pešia"},
                 {"ID_balíka": "AF-PO-103", "Adresa": "Metodova", "Lat": 48.9980, "Lon": 21.2410, "Priorita_do_času": "", "Zóna": "Pešia"},
                 {"ID_balíka": "AF-PO-104", "Adresa": "Jarková", "Lat": 48.9960, "Lon": 21.2380, "Priorita_do_času": "12:00", "Zóna": "Auto"},
             ],
@@ -372,7 +372,7 @@ TRANSLATIONS = {
         "auth_email_label": "E-mailová adresa",
         "auth_pass_label": "Heslo",
         "auth_btn_done": "Přihlásit se / Hotovo",
-        "auth_google_desc": "Připojte se přes svůj Google účet jedným kliknutím:",
+        "auth_google_desc": "Připojte se přes svůj Google účet jedním kliknutím:",
         "auth_google_input": "Google e-mail",
         "auth_btn_google": "Pokračovat přes Google",
         "auth_warn": "Zadejte prosím e-mail a heslo.",
@@ -1544,7 +1544,7 @@ with tab2:
                     "format": "json",
                     "limit": 1,
                 }
-                headers = {"User-Agent": "AerofluxGlobalDelivery/15.4"}
+                headers = {"User-Agent": "AerofluxGlobalDelivery/15.5"}
 
                 try:
                     with st.spinner(T["spinner_geo"].format(city=selected_city)):
@@ -1793,7 +1793,7 @@ with tab1:
     else:
         st.info(T["empty_info"].format(city=selected_city, day=display_day))
 
-    # Generovanie mapy (tmavá mapa CartoDB dark_matter v neónovo modrom rámiku)
+    # Generovanie mapy (tmavý OpenStreetMap bez API kľúča v neónovo modrom rámiku)
     st.markdown("---")
     st.subheader(T["map_header"].format(city=selected_city))
 
@@ -1802,7 +1802,15 @@ with tab1:
         m = folium.Map(
             location=MAP_CENTERS[selected_city],
             zoom_start=13,
-            tiles="CartoDB dark_matter",
+            tiles="OpenStreetMap",
+        )
+        m.get_root().header.add_child(
+            folium.Element(
+                "<style>"
+                ".leaflet-container { background-color: #09111e !important; }"
+                ".leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%) saturate(85%); }"
+                "</style>"
+            )
         )
 
         folium.Marker(
